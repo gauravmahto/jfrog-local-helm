@@ -1,0 +1,12 @@
+# Artifactory OSS — single-node, expose via ClusterIP; Ingress provided below
+global:
+  storageClass: "local-path"
+
+artifactory:
+  persistence:
+    enabled: true
+    size: 20Gi
+  nginx:
+    enabled: false   # we'll go straight to the app service via Ingress
+postgresql:
+  enabled: true

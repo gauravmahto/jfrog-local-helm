@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: artifactory-oss
+  namespace: artifactory
+  labels:
+    app.kubernetes.io/instance: artifactory-oss
+spec:
+  selector:
+    # pin to the single StatefulSet pod (simple + reliable for local dev)
+    statefulset.kubernetes.io/pod-name: artifactory-oss-0
+  ports:
+    - name: ui
+      port: 8082
+      targetPort: 8082
+    - name: api
+      port: 8081
+      targetPort: 8081
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: artifactory-oss
+  namespace: artifactory
+  annotations:
+    kubernetes.io/ingress.class: traefik
+spec:
+  rules:
+    - host: artifactory.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: artifactory-oss
+                port:
+                  number: 8082
